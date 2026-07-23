@@ -5,6 +5,7 @@ import { Footer } from "./components/Footer";
 import { Toast } from "./components/Toast";
 import { SetupNotice } from "./components/SetupNotice";
 import { IndicacoesTab } from "./tabs/IndicacoesTab";
+import { EnqueteTab } from "./tabs/EnqueteTab";
 import { OrganizadoraTab } from "./tabs/OrganizadoraTab";
 import { useTab } from "./lib/tabs";
 import { isSupabaseConfigured } from "./lib/supabase";
@@ -85,7 +86,15 @@ export default function App() {
             books={books}
             loading={loading}
             loadError={loadError}
+            nowReadingTitle={poll?.bookTitle ?? null}
             onChanged={setBooks}
+            onRefresh={() => void refresh()}
+            showToast={showToast}
+          />
+        ) : tab === "enquete" ? (
+          <EnqueteTab
+            poll={poll}
+            loading={loading}
             onRefresh={() => void refresh()}
             showToast={showToast}
           />
@@ -97,11 +106,7 @@ export default function App() {
             onRefresh={() => void refresh()}
             showToast={showToast}
           />
-        ) : (
-          <div className="card px-6 py-12 text-center text-[14px]" style={{ color: "var(--color-ink-mute)" }}>
-            Em breve.
-          </div>
-        )}
+        ) : null}
       </main>
 
       <Footer clubName={clubName} />

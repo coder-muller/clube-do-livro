@@ -15,8 +15,8 @@ function formatDate(ts: number): string {
 /* Com AnimatePresence em popLayout a ref precisa chegar ao elemento animado. */
 export const BookRow = forwardRef<
   HTMLButtonElement,
-  { book: Book; onOpen: () => void }
->(function BookRow({ book, onOpen }, ref) {
+  { book: Book; onOpen: () => void; nowReading?: boolean }
+>(function BookRow({ book, onOpen, nowReading = false }, ref) {
   const reduce = useReducedMotion();
   const read = book.status === "lido";
 
@@ -35,6 +35,20 @@ export const BookRow = forwardRef<
       onMouseEnter={(e) => (e.currentTarget.style.boxShadow = "var(--shadow-raised)")}
       onMouseLeave={(e) => (e.currentTarget.style.boxShadow = "var(--shadow-card)")}
     >
+      {nowReading && (
+        <span
+          className="mb-2 inline-block px-3 py-1 text-[10.5px] font-semibold uppercase"
+          style={{
+            background: "var(--gradient-brand)",
+            color: "#fff",
+            borderRadius: "var(--radius-pill)",
+            letterSpacing: "0.1em",
+          }}
+        >
+          Lendo agora
+        </span>
+      )}
+
       <div className="flex items-start justify-between gap-3">
         <h3
           className="min-w-0 flex-1 text-[17px] leading-snug"

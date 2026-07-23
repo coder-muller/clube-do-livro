@@ -16,6 +16,7 @@ export function IndicacoesTab({
   books,
   loading,
   loadError,
+  nowReadingTitle,
   onChanged,
   onRefresh,
   showToast,
@@ -23,6 +24,7 @@ export function IndicacoesTab({
   books: Book[];
   loading: boolean;
   loadError: boolean;
+  nowReadingTitle: string | null;
   onChanged: (next: (prev: Book[]) => Book[]) => void;
   onRefresh: () => void;
   showToast: (msg: string) => void;
@@ -174,7 +176,11 @@ export function IndicacoesTab({
             onAction={openAdd}
           />
         ) : (
-          <BookList books={filteredBooks} onOpen={(id) => setDetailId(id)} />
+          <BookList
+            books={filteredBooks}
+            onOpen={(id) => setDetailId(id)}
+            nowReadingTitle={nowReadingTitle}
+          />
         )}
       </div>
 

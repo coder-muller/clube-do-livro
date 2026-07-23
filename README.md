@@ -1,29 +1,51 @@
-# Estante do Clube de Leitura
+# Book Club
 
-App de indicações de leitura do grupo. Cada pessoa adiciona livros, marca como
-_quero ler_ / _já li_, avalia com estrelas e deixa um comentário. Tudo fica
-guardado no **Supabase** e sincroniza **em tempo real** entre todo mundo que
-abrir o link.
+App do clube de leitura do grupo, em três abas:
+
+- **Indicações** — a estante. Cada pessoa adiciona livros, marca como _quero ler_
+  / _já li_, avalia com estrelas e deixa um comentário.
+- **Enquete** — a leitura da vez. Quem entra diz o nome e o WhatsApp e marca em
+  que ponto do livro está; o grupo vê o progresso somado, em barras.
+- **Organizadora** — área protegida por senha, onde se define o livro da vez, as
+  faixas de progresso e o nome do clube, e se vê quem já respondeu.
+
+Tudo fica guardado no **Supabase** e sincroniza **em tempo real** entre todo
+mundo que abrir o link.
 
 **Stack:** Vite + React + TypeScript + Tailwind v4 + Supabase. Deploy na Vercel.
 
 ---
 
-## Status atual
+## Como funcionam a enquete e a senha
 
-- ✅ **Supabase já criado e configurado** via MCP: projeto `estante-clube-leitura`
-  (região São Paulo), tabelas `books` e `settings`, RLS, policies e realtime
-  aplicados. Testado de ponta a ponta (adicionar, avaliar, sincronização ao vivo).
-- ✅ **`.env.local` já preenchido** com a URL e a chave publishable do projeto —
-  roda localmente com `npm run dev` sem mais nada.
-- ⏳ **Falta só publicar na Vercel** (etapa 3 abaixo) e, por segurança, rotacionar
-  o Personal Access Token do Supabase que foi usado para provisionar tudo.
+**Uma rodada por vez.** A organizadora define o livro e as faixas ("0-100
+páginas", "Terminei!"...). Assim que chega a primeira resposta, a enquete
+congela — para mudar qualquer coisa é preciso **começar uma rodada nova**, que
+arquiva a atual com as respostas dela e reabre o formulário já preenchido com o
+livro e as faixas anteriores. As rodadas antigas ficam no histórico, visível só
+para a organizadora.
 
-> As etapas 1 e 2 abaixo ficam registradas como referência (e para recriar o
-> banco do zero, se um dia precisar). Como já rodei elas por você, pode pular
-> direto para a **etapa 3 (Vercel)**.
+**O WhatsApp é a identidade.** O número é guardado só com dígitos e serve para
+substituir a resposta antiga quando a mesma pessoa marca outra faixa. Não existe
+verificação por SMS: quem souber o número de outra pessoa consegue trocar a
+resposta dela — aceitável para um grupo de amigas, e o caminho para apertar isso
+seria um código por mensagem.
 
-## Passo a passo (referência)
+**Ninguém vê o telefone além da organizadora.** Isso não depende da tela: a
+tabela `poll_responses` não tem policy nem privilégio para o papel anônimo, então
+nome e telefone não saem do banco por nenhum caminho público. O que o grupo lê é
+o total por faixa, mantido por gatilho em `poll_options`.
+
+**A senha vive no Postgres, em hash bcrypt.** Não existe senha no código nem nas
+variáveis de ambiente: enquanto o banco não tem nenhuma, a aba Organizadora
+mostra a tela de _criar senha_ — quem chegar primeiro depois do deploy define. A
+partir daí toda escrita passa por uma função `security definer` que confere a
+senha dentro do banco. Uma vez destravada, a senha fica no navegador do aparelho
+e sai no botão **Sair**.
+
+---
+
+## Passo a passo
 
 São três etapas: **(1)** criar o banco no Supabase, **(2)** rodar localmente,
 **(3)** publicar na Vercel.
@@ -37,7 +59,7 @@ São três etapas: **(1)** criar o banco no Supabase, **(2)** rodar localmente,
 3. No menu lateral, abra **SQL Editor** → **New query**.
 4. Abra o arquivo [`supabase/schema.sql`](supabase/schema.sql) deste projeto,
    **copie todo o conteúdo**, cole no editor e clique em **Run**. Isso cria as
-   tabelas `books` e `settings`, as permissões e liga o tempo real.
+   tabelas, as funções da enquete, as permissões e liga o tempo real.
    > Deve aparecer “Success. No rows returned”. Pode rodar de novo sem
    > problema, é idempotente.
 5. Agora pegue as credenciais: menu **Project Settings** (engrenagem) → **API**.
@@ -45,12 +67,13 @@ São três etapas: **(1)** criar o banco no Supabase, **(2)** rodar localmente,
    - **Project URL** → vai em `VITE_SUPABASE_URL`
    - **Project API keys → `anon` `public`** → vai em `VITE_SUPABASE_ANON_KEY`
 
-> **Sobre segurança:** este app não tem login. Qualquer pessoa com o link (e a
-> chave `anon`, que é pública por natureza) pode ver e editar a estante — que é
-> exatamente a proposta de um clube compartilhado. A chave `anon` pode aparecer
-> no navegador sem problema; ela **não** dá acesso administrativo. Nunca use a
-> chave `service_role` no front-end. Se um dia quiser restringir por login, é só
-> trocar as _policies_ no `schema.sql`.
+> **Sobre segurança:** a estante não tem login — qualquer pessoa com o link (e a
+> chave `anon`, que é pública por natureza) pode ver e adicionar livros, que é a
+> proposta de um clube compartilhado. A enquete e a área da organizadora são a
+> exceção: escrita e leitura de contatos passam por funções com senha, como
+> descrito acima. A chave `anon` pode aparecer no navegador sem problema; ela
+> **não** dá acesso administrativo. Nunca use a chave `service_role` no
+> front-end.
 
 ### 2. Rodar no seu computador
 
@@ -58,8 +81,7 @@ São três etapas: **(1)** criar o banco no Supabase, **(2)** rodar localmente,
 npm install
 ```
 
-Crie o arquivo `.env.local` (já existe um em branco no projeto) e preencha com
-os valores do passo 1.5:
+Crie o arquivo `.env.local` e preencha com os valores do passo 1.5:
 
 ```
 VITE_SUPABASE_URL=https://seu-projeto.supabase.co
@@ -91,6 +113,7 @@ atualizar sozinho. 🎉
    > Importante: o Vite “embute” essas variáveis no momento do build. Se você
    > adicioná-las depois, é só clicar em **Redeploy**.
 4. Clique em **Deploy**. Em ~1 min você recebe um link público — mande no grupo.
+5. Abra a aba **Organizadora** e crie a senha antes de divulgar o link.
 
 **Alternativa (via terminal):** instale a CLI com `npm i -g vercel`, rode
 `vercel` na pasta do projeto e, quando pedir, configure as duas variáveis de
@@ -110,11 +133,19 @@ ambiente (ou adicione-as no painel depois com `vercel env add`).
 
 ```
 src/
-  App.tsx                 estado, carregamento e realtime
+  App.tsx                 carregamento, realtime e a casca das três abas
+  tabs/
+    IndicacoesTab.tsx     a estante
+    EnqueteTab.tsx        responder a enquete + progresso do grupo
+    OrganizadoraTab.tsx   área com senha
   lib/
     supabase.ts           cliente Supabase (lê as env vars)
     api.ts                CRUD dos livros + nome do clube + realtime
-    types.ts              tipos (Book, BookDraft)
-  components/             Header, Toolbar, BookList/BookRow, modais, etc.
-supabase/schema.sql       SQL para colar no painel do Supabase
+    poll.ts               enquete, respostas e RPCs da organizadora
+    phone.ts              máscara e validação do WhatsApp
+    local.ts              o que fica guardado no navegador
+    tabs.ts               navegação por hash (#/enquete)
+    types.ts              tipos compartilhados
+  components/             cabeçalho, abas, cards, modais, formulários
+supabase/schema.sql       SQL completo para colar no painel do Supabase
 ```

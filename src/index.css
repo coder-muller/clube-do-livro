@@ -1,39 +1,62 @@
 @import "tailwindcss";
 
 /*
-  Estante do Clube de Leitura — tema claro/editorial.
-  Papel off-white, tinta quase preta, títulos em serifa (Fraunces), corpo em
-  Work Sans. Roxo da logo (hue ~317°) entra só como acento pontual: marca,
-  foco, botão primário, link. Sem gradientes, sem glow, sem pílulas.
+  Girl Up Fly High Book Club — tema roxo.
+  Fundo lilás bem claro, blocos de marca em gradiente roxo, cards brancos com
+  canto generoso e sombra suave. Poppins em tudo. O roxo aqui não é acento
+  pontual: é a identidade do clube.
 */
 
 @theme {
-  /* Papel e superfícies */
-  --color-paper: oklch(0.985 0.006 85);      /* fundo, off-white quente */
-  --color-surface: oklch(1 0 0);             /* cartões / modais */
-  --color-line: oklch(0.9 0.006 320);        /* fio de 1px */
-  --color-line-strong: oklch(0.84 0.008 320);
+  /* Superfícies */
+  --color-paper: oklch(0.975 0.014 315);       /* fundo da página, lilás claro */
+  --color-surface: oklch(1 0 0);               /* cards e modais */
+  --color-surface-soft: oklch(0.972 0.018 314);/* campos e faixas dentro do card */
+  --color-line: oklch(0.93 0.022 314);         /* fio de 1px */
+  --color-line-strong: oklch(0.88 0.03 314);
 
-  /* Tinta */
-  --color-ink: oklch(0.24 0.012 320);        /* texto principal */
-  --color-ink-soft: oklch(0.44 0.012 320);   /* secundário */
-  --color-ink-mute: oklch(0.58 0.01 320);    /* meta / placeholder */
+  /* Tinta (sempre com um toque de roxo, nunca cinza neutro) */
+  --color-ink: oklch(0.32 0.05 315);
+  --color-ink-soft: oklch(0.5 0.04 315);
+  --color-ink-mute: oklch(0.63 0.032 315);
 
-  /* Acento (logo) — roxo profundo, legível sobre papel */
-  --color-accent: oklch(0.52 0.2 316);
-  --color-accent-strong: oklch(0.46 0.2 316);
-  --color-accent-soft: oklch(0.955 0.03 316); /* tinte de fundo sutil */
+  /* Roxo da marca */
+  --color-accent: oklch(0.58 0.225 308);
+  --color-accent-strong: oklch(0.5 0.235 306);
+  --color-accent-light: oklch(0.73 0.17 312);
+  --color-accent-soft: oklch(0.955 0.04 312);  /* fundo de selo / pílula inativa */
 
-  --color-danger: oklch(0.52 0.17 25);
+  --color-danger: oklch(0.58 0.2 22);
 
-  --radius-xs: 6px;
-  --radius-sm: 8px;
-  --radius-md: 10px;
+  /* Cantos — arredondados de verdade */
+  --radius-xs: 10px;
+  --radius-sm: 14px;
+  --radius-md: 20px;
+  --radius-lg: 28px;
+  --radius-pill: 999px;
 
-  --shadow-modal: 0 10px 30px -12px oklch(0.2 0.02 320 / 0.28);
+  --shadow-card: 0 4px 18px -8px oklch(0.45 0.14 310 / 0.22);
+  --shadow-raised: 0 12px 32px -14px oklch(0.42 0.15 310 / 0.35);
+  --shadow-brand: 0 12px 30px -12px oklch(0.55 0.22 308 / 0.55);
 
-  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
-  --font-body: "Work Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Poppins", system-ui, -apple-system, sans-serif;
+  --font-body: "Poppins", system-ui, -apple-system, sans-serif;
+}
+
+/* Gradiente da marca: usado no header, nas abas ativas e nos botões primários. */
+:root {
+  --gradient-brand: linear-gradient(
+    135deg,
+    oklch(0.55 0.24 306) 0%,
+    oklch(0.65 0.215 310) 50%,
+    oklch(0.75 0.16 313) 100%
+  );
+  --gradient-brand-hover: linear-gradient(
+    135deg,
+    oklch(0.5 0.245 306) 0%,
+    oklch(0.6 0.225 310) 50%,
+    oklch(0.7 0.175 313) 100%
+  );
 }
 
 html {
@@ -54,10 +77,100 @@ body {
 *:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
-  border-radius: 3px;
+  border-radius: 6px;
 }
 
 ::selection {
+  background: var(--color-accent-soft);
+}
+
+/* Campos: mesma casca em todo o app (inputs, textarea, select). */
+.field {
+  width: 100%;
+  padding: 13px 16px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.field::placeholder {
+  color: var(--color-ink-mute);
+}
+
+.field:focus {
+  border-color: var(--color-accent-light);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+
+.field:disabled {
+  background: var(--color-surface-soft);
+  color: var(--color-ink-soft);
+  cursor: not-allowed;
+}
+
+/* Card branco padrão. */
+.card {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+/* Botão primário em gradiente. */
+.btn-brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 24px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--gradient-brand);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-brand);
+  transition: transform 150ms ease, box-shadow 150ms ease, filter 150ms ease;
+}
+
+.btn-brand:hover:not(:disabled) {
+  background: var(--gradient-brand-hover);
+}
+
+.btn-brand:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-brand:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* Botão secundário: contorno leve sobre o branco. */
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-ink-soft);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-pill);
+  transition: border-color 150ms ease, color 150ms ease, background 150ms ease;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  color: var(--color-accent);
+  border-color: var(--color-accent-light);
   background: var(--color-accent-soft);
 }
 

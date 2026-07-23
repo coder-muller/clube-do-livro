@@ -3,7 +3,7 @@ import { motion } from "motion/react";
 import { CloseIcon } from "./icons";
 
 /*
-  Casca de modal: overlay simples, painel branco com fio de 1px e sombra leve.
+  Casca de modal: overlay roxo translúcido e painel branco com canto generoso.
   Entrada discreta (fade + pequeno scale). Fecha no Esc / clique fora.
 */
 export function Modal({
@@ -39,7 +39,7 @@ export function Modal({
   return (
     <motion.div
       className="fixed inset-0 z-[100] flex items-center justify-center p-5"
-      style={{ background: "oklch(0.2 0.02 320 / 0.32)" }}
+      style={{ background: "oklch(0.32 0.08 312 / 0.38)", backdropFilter: "blur(2px)" }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -53,15 +53,14 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelledBy}
-        className="relative w-full overflow-y-auto p-6"
+        className="relative w-full overflow-y-auto p-7"
         style={{
           maxWidth,
           maxHeight: "88dvh",
           background: "var(--color-surface)",
           color: "var(--color-ink)",
-          border: "1px solid var(--color-line)",
-          borderRadius: "var(--radius-md)",
-          boxShadow: "var(--shadow-modal)",
+          borderRadius: "var(--radius-lg)",
+          boxShadow: "var(--shadow-raised)",
         }}
         initial={{ opacity: 0, scale: 0.98, y: 6 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -72,10 +71,16 @@ export function Modal({
           type="button"
           aria-label="Fechar"
           onClick={onClose}
-          className="absolute right-3.5 top-3.5 grid h-8 w-8 place-items-center transition-colors"
-          style={{ color: "var(--color-ink-mute)", borderRadius: "var(--radius-xs)" }}
-          onMouseEnter={(e) => (e.currentTarget.style.background = "var(--color-paper)")}
-          onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
+          className="absolute right-4 top-4 grid h-9 w-9 place-items-center transition-colors"
+          style={{ color: "var(--color-ink-mute)", borderRadius: "var(--radius-pill)" }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.background = "var(--color-accent-soft)";
+            e.currentTarget.style.color = "var(--color-accent)";
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.background = "transparent";
+            e.currentTarget.style.color = "var(--color-ink-mute)";
+          }}
         >
           <CloseIcon width={17} height={17} />
         </button>

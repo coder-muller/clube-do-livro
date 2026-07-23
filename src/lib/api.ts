@@ -2,14 +2,15 @@ import { supabase } from "./supabase";
 import type { Book, BookDraft } from "./types";
 
 /*
-  Acesso a dados (Supabase). Tabelas:
+  Acesso a dados da estante (Supabase). Tabelas:
     books(id uuid, title, author, added_by, note, status, rating, created_at)
     settings(key text pk, value text)
   O nome do clube vive em settings sob a chave "club_name".
+  A enquete e a área da organizadora ficam em lib/poll.ts.
 */
 
 const CLUB_NAME_KEY = "club_name";
-export const DEFAULT_CLUB_NAME = "Nosso Clube de Leitura";
+export const DEFAULT_CLUB_NAME = "Girl Up Fly High";
 
 interface BookRow {
   id: string;
@@ -107,13 +108,8 @@ export async function fetchClubName(): Promise<string> {
   return data?.value?.trim() || DEFAULT_CLUB_NAME;
 }
 
-export async function saveClubName(name: string): Promise<void> {
-  const value = name.trim() || DEFAULT_CLUB_NAME;
-  const { error } = await must()
-    .from("settings")
-    .upsert({ key: CLUB_NAME_KEY, value }, { onConflict: "key" });
-  if (error) throw error;
-}
+/* Quem grava o nome do clube é a organizadora, com senha: ver organizerSaveClubName
+   em lib/poll.ts. O anon não tem mais permissão de escrita em settings. */
 
 /* ---------------- realtime ---------------- */
 

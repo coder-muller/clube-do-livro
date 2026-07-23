@@ -1,3 +1,4 @@
+import { forwardRef } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { StarsDisplay } from "./Stars";
 import type { Book } from "../lib/types";
@@ -11,59 +12,78 @@ function formatDate(ts: number): string {
   });
 }
 
-export function BookRow({
-  book,
-  onOpen,
-}: {
-  book: Book;
-  onOpen: () => void;
-}) {
+/* Com AnimatePresence em popLayout a ref precisa chegar ao elemento animado. */
+export const BookRow = forwardRef<
+  HTMLButtonElement,
+  { book: Book; onOpen: () => void; nowReading?: boolean }
+>(function BookRow({ book, onOpen, nowReading = false }, ref) {
   const reduce = useReducedMotion();
   const read = book.status === "lido";
 
   return (
     <motion.button
+      ref={ref}
       type="button"
       layout
       onClick={onOpen}
       aria-label={`Ver detalhes de ${book.title}`}
-      className="group flex w-full items-baseline justify-between gap-6 border-b py-4 text-left transition-colors"
-      style={{ borderColor: "var(--color-line)" }}
-      initial={reduce ? false : { opacity: 0, y: 6 }}
+      className="card w-full px-5 py-4 text-left transition-shadow"
+      initial={reduce ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={reduce ? undefined : { opacity: 0 }}
+      exit={reduce ? undefined : { opacity: 0, scale: 0.98 }}
       transition={{ duration: 0.18, ease: "easeOut" }}
-      onMouseEnter={(e) => (e.currentTarget.style.background = "var(--color-accent-soft)")}
-      onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
+      onMouseEnter={(e) => (e.currentTarget.style.boxShadow = "var(--shadow-raised)")}
+      onMouseLeave={(e) => (e.currentTarget.style.boxShadow = "var(--shadow-card)")}
     >
-      <div className="min-w-0 flex-1 px-1">
+      {nowReading && (
+        <span
+          className="mb-2 inline-block px-3 py-1 text-[10.5px] font-semibold uppercase"
+          style={{
+            background: "var(--gradient-brand)",
+            color: "#fff",
+            borderRadius: "var(--radius-pill)",
+            letterSpacing: "0.1em",
+          }}
+        >
+          Lendo agora
+        </span>
+      )}
+
+      <div className="flex items-start justify-between gap-3">
         <h3
-          className="truncate text-[19px] leading-snug"
-          style={{ fontFamily: "var(--font-display)", fontWeight: 600, color: "var(--color-ink)" }}
+          className="min-w-0 flex-1 text-[17px] leading-snug"
+          style={{ fontWeight: 600, color: "var(--color-ink)" }}
         >
           {book.title}
         </h3>
-        <p className="mt-0.5 truncate text-[13.5px]" style={{ color: "var(--color-ink-mute)" }}>
-          <span style={{ fontStyle: "italic" }}>{book.author}</span>
-          <span aria-hidden> · </span>
-          indicado por {book.addedBy}
-          <span aria-hidden> · </span>
-          {formatDate(book.createdAt)}
-        </p>
-      </div>
-
-      <div className="flex shrink-0 items-center gap-3 px-1">
-        {read && book.rating > 0 && <StarsDisplay rating={book.rating} />}
         <span
-          className="text-[12.5px] whitespace-nowrap"
+          className="shrink-0 px-3 py-1 text-[11.5px] font-medium whitespace-nowrap"
           style={{
-            color: read ? "var(--color-ink-soft)" : "var(--color-accent)",
-            fontWeight: read ? 400 : 500,
+            borderRadius: "var(--radius-pill)",
+            background: read ? "var(--color-accent-soft)" : "var(--color-surface-soft)",
+            color: read ? "var(--color-accent)" : "var(--color-ink-soft)",
           }}
         >
           {read ? "já li" : "quero ler"}
         </span>
       </div>
+
+      <p className="mt-1 text-[13px]" style={{ color: "var(--color-ink-mute)" }}>
+        {book.author}
+        <span aria-hidden> · </span>
+        indicado por {book.addedBy}
+      </p>
+
+      <div className="mt-3 flex items-center justify-between gap-3">
+        {read && book.rating > 0 ? (
+          <StarsDisplay rating={book.rating} />
+        ) : (
+          <span />
+        )}
+        <span className="text-[12px]" style={{ color: "var(--color-ink-mute)" }}>
+          {formatDate(book.createdAt)}
+        </span>
+      </div>
     </motion.button>
   );
-}
+});

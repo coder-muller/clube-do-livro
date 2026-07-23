@@ -1,18 +1,8 @@
 import { useState } from "react";
 import { Modal } from "./Modal";
 import { StarsInput } from "./Stars";
+import { Field } from "./Field";
 import type { Book, BookDraft, BookStatus } from "../lib/types";
-
-const fieldClass = "w-full px-3 py-2.5 text-[15px] outline-none transition-colors";
-const fieldStyle: React.CSSProperties = {
-  fontFamily: "var(--font-body)",
-  background: "var(--color-surface)",
-  color: "var(--color-ink)",
-  border: "1px solid var(--color-line-strong)",
-  borderRadius: "var(--radius-sm)",
-};
-const labelClass = "text-[13px] font-medium";
-const labelStyle: React.CSSProperties = { color: "var(--color-ink-soft)" };
 
 export function BookFormModal({
   editing,
@@ -56,41 +46,33 @@ export function BookFormModal({
 
   return (
     <Modal onClose={onClose} labelledBy="formTitle" maxWidth={440}>
-      <h2
-        id="formTitle"
-        className="mb-5 text-[20px]"
-        style={{ fontFamily: "var(--font-display)", fontWeight: 600 }}
-      >
-        {isEditing ? "Editar livro" : "Novo livro"}
+      <h2 id="formTitle" className="mb-6 pr-8 text-[21px]" style={{ fontWeight: 700 }}>
+        {isEditing ? "Editar livro" : "Indicar livro"}
       </h2>
 
       <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
         <Field label="Título" htmlFor="titleInput">
           <input
             id="titleInput"
-            className={fieldClass}
-            style={fieldStyle}
+            className="field"
             value={title}
             maxLength={120}
             autoComplete="off"
+            placeholder="Título do livro"
             onChange={(e) => setTitle(e.target.value)}
-            onFocus={focusBorder}
-            onBlur={blurBorder}
             required
           />
         </Field>
 
-        <Field label="Autor(a)" htmlFor="authorInput">
+        <Field label="Autora / Autor" htmlFor="authorInput">
           <input
             id="authorInput"
-            className={fieldClass}
-            style={fieldStyle}
+            className="field"
             value={author}
             maxLength={80}
             autoComplete="off"
+            placeholder="Quem escreveu"
             onChange={(e) => setAuthor(e.target.value)}
-            onFocus={focusBorder}
-            onBlur={blurBorder}
             required
           />
         </Field>
@@ -98,14 +80,12 @@ export function BookFormModal({
         <Field label="Seu nome" htmlFor="nameInput">
           <input
             id="nameInput"
-            className={fieldClass}
-            style={fieldStyle}
+            className="field"
             value={addedBy}
             maxLength={40}
             autoComplete="off"
+            placeholder="Como o grupo te chama"
             onChange={(e) => setAddedBy(e.target.value)}
-            onFocus={focusBorder}
-            onBlur={blurBorder}
             required
           />
         </Field>
@@ -113,20 +93,16 @@ export function BookFormModal({
         <Field label="Por que você recomenda? (opcional)" htmlFor="noteInput">
           <textarea
             id="noteInput"
-            className={`${fieldClass} resize-y`}
-            style={fieldStyle}
+            className="field resize-y"
             value={note}
             maxLength={400}
             rows={3}
             placeholder="Um comentário rápido sobre o livro..."
             onChange={(e) => setNote(e.target.value)}
-            onFocus={focusBorder}
-            onBlur={blurBorder}
           />
         </Field>
 
-        <div className="flex flex-col gap-2">
-          <span className={labelClass} style={labelStyle}>Status</span>
+        <Field label="Status">
           <div className="flex gap-2">
             <StatusButton active={status === "quero-ler"} onClick={() => setStatus("quero-ler")}>
               Quero ler
@@ -135,62 +111,24 @@ export function BookFormModal({
               Já li
             </StatusButton>
           </div>
-        </div>
+        </Field>
 
         {status === "lido" && (
-          <div className="flex flex-col gap-2">
-            <span className={labelClass} style={labelStyle}>Avaliação</span>
+          <Field label="Avaliação">
             <StarsInput value={rating} onChange={setRating} />
-          </div>
+          </Field>
         )}
 
-        <div className="mt-1 flex justify-end gap-2.5">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2.5 text-[14px] font-medium transition-colors"
-            style={{
-              color: "var(--color-ink-soft)",
-              border: "1px solid var(--color-line-strong)",
-              borderRadius: "var(--radius-sm)",
-            }}
-          >
-            Cancelar
+        <div className="mt-2 flex flex-col gap-2">
+          <button type="submit" disabled={!canSave || saving} className="btn-brand w-full">
+            {saving ? "Salvando..." : isEditing ? "Salvar alterações" : "Adicionar à estante"}
           </button>
-          <button
-            type="submit"
-            disabled={!canSave || saving}
-            className="px-4 py-2.5 text-[14px] font-medium transition-colors disabled:opacity-40"
-            style={{
-              background: "var(--color-accent)",
-              color: "var(--color-surface)",
-              borderRadius: "var(--radius-sm)",
-            }}
-          >
-            {saving ? "Salvando..." : isEditing ? "Salvar" : "Adicionar"}
+          <button type="button" onClick={onClose} className="btn-ghost w-full">
+            Cancelar
           </button>
         </div>
       </form>
     </Modal>
-  );
-}
-
-function Field({
-  label,
-  htmlFor,
-  children,
-}: {
-  label: string;
-  htmlFor: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <label className={labelClass} style={labelStyle} htmlFor={htmlFor}>
-        {label}
-      </label>
-      {children}
-    </div>
   );
 }
 
@@ -207,21 +145,16 @@ function StatusButton({
     <button
       type="button"
       onClick={onClick}
-      className="flex-1 py-2.5 text-[14px] font-medium transition-colors"
-      style={
-        active
-          ? { background: "var(--color-ink)", color: "var(--color-surface)", border: "1px solid var(--color-ink)", borderRadius: "var(--radius-sm)" }
-          : { background: "var(--color-surface)", color: "var(--color-ink-soft)", border: "1px solid var(--color-line-strong)", borderRadius: "var(--radius-sm)" }
-      }
+      aria-pressed={active}
+      className="flex-1 py-3 text-[14px] font-medium transition-colors"
+      style={{
+        borderRadius: "var(--radius-pill)",
+        background: active ? "var(--gradient-brand)" : "var(--color-surface-soft)",
+        color: active ? "#fff" : "var(--color-ink-soft)",
+        boxShadow: active ? "var(--shadow-brand)" : "none",
+      }}
     >
       {children}
     </button>
   );
-}
-
-function focusBorder(e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) {
-  e.currentTarget.style.borderColor = "var(--color-accent)";
-}
-function blurBorder(e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) {
-  e.currentTarget.style.borderColor = "var(--color-line-strong)";
 }

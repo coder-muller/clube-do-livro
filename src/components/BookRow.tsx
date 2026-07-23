@@ -1,3 +1,4 @@
+import { forwardRef } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { StarsDisplay } from "./Stars";
 import type { Book } from "../lib/types";
@@ -11,18 +12,17 @@ function formatDate(ts: number): string {
   });
 }
 
-export function BookRow({
-  book,
-  onOpen,
-}: {
-  book: Book;
-  onOpen: () => void;
-}) {
+/* Com AnimatePresence em popLayout a ref precisa chegar ao elemento animado. */
+export const BookRow = forwardRef<
+  HTMLButtonElement,
+  { book: Book; onOpen: () => void }
+>(function BookRow({ book, onOpen }, ref) {
   const reduce = useReducedMotion();
   const read = book.status === "lido";
 
   return (
     <motion.button
+      ref={ref}
       type="button"
       layout
       onClick={onOpen}
@@ -72,4 +72,4 @@ export function BookRow({
       </div>
     </motion.button>
   );
-}
+});

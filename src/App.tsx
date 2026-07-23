@@ -5,20 +5,23 @@ import { Footer } from "./components/Footer";
 import { Toast } from "./components/Toast";
 import { SetupNotice } from "./components/SetupNotice";
 import { IndicacoesTab } from "./tabs/IndicacoesTab";
+import { OrganizadoraTab } from "./tabs/OrganizadoraTab";
 import { useTab } from "./lib/tabs";
 import { isSupabaseConfigured } from "./lib/supabase";
-import type { Book } from "./lib/types";
+import type { Book, Poll } from "./lib/types";
 import {
   DEFAULT_CLUB_NAME,
   fetchBooks,
   fetchClubName,
   subscribeToChanges,
 } from "./lib/api";
+import { fetchActivePoll, subscribeToPoll } from "./lib/poll";
 
 export default function App() {
   const [tab, setTab] = useTab();
 
   const [books, setBooks] = useState<Book[]>([]);
+  const [poll, setPoll] = useState<Poll | null>(null);
   const [clubName, setClubName] = useState(DEFAULT_CLUB_NAME);
   const [loading, setLoading] = useState(isSupabaseConfigured);
   const [loadError, setLoadError] = useState(false);
@@ -35,9 +38,14 @@ export default function App() {
   /* ---------------- carregar + realtime ---------------- */
   const refresh = useCallback(async () => {
     try {
-      const [list, name] = await Promise.all([fetchBooks(), fetchClubName()]);
+      const [list, name, active] = await Promise.all([
+        fetchBooks(),
+        fetchClubName(),
+        fetchActivePoll(),
+      ]);
       setBooks(list);
       setClubName(name);
+      setPoll(active);
       setLoadError(false);
     } catch {
       setLoadError(true);
@@ -51,12 +59,16 @@ export default function App() {
       await refresh();
       if (active) setLoading(false);
     })();
-    const unsub = subscribeToChanges(() => {
+    const unsubShelf = subscribeToChanges(() => {
+      void refresh();
+    });
+    const unsubPoll = subscribeToPoll(() => {
       void refresh();
     });
     return () => {
       active = false;
-      unsub();
+      unsubShelf();
+      unsubPoll();
     };
   }, [refresh]);
 
@@ -74,6 +86,14 @@ export default function App() {
             loading={loading}
             loadError={loadError}
             onChanged={setBooks}
+            onRefresh={() => void refresh()}
+            showToast={showToast}
+          />
+        ) : tab === "organizadora" ? (
+          <OrganizadoraTab
+            poll={poll}
+            books={books}
+            clubName={clubName}
             onRefresh={() => void refresh()}
             showToast={showToast}
           />

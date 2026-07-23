@@ -9,7 +9,7 @@ import type { Book, BookDraft } from "./types";
 */
 
 const CLUB_NAME_KEY = "club_name";
-export const DEFAULT_CLUB_NAME = "Nosso Clube de Leitura";
+export const DEFAULT_CLUB_NAME = "Girl Up Fly High";
 
 interface BookRow {
   id: string;

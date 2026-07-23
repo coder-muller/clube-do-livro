@@ -1,11 +1,8 @@
-export function Footer() {
+export function Footer({ clubName }: { clubName: string }) {
   return (
-    <footer
-      className="mt-16 border-t pt-5"
-      style={{ borderColor: "var(--color-line)" }}
-    >
+    <footer className="mt-10 text-center">
       <p className="m-0 text-[12.5px]" style={{ color: "var(--color-ink-mute)" }}>
-        Compartilhe o link com o grupo — todas veem e adicionam livros, em tempo real.
+        {clubName} Book Club · {new Date().getFullYear()} · feito com carinho
       </p>
     </footer>
   );

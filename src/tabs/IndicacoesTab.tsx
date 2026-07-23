@@ -149,10 +149,11 @@ export function IndicacoesTab({
         onSearch={setSearch}
         filter={filter}
         onFilter={setFilter}
-        count={filteredBooks.length}
+        onAdd={openAdd}
+        showAdd={books.length > 0}
       />
 
-      <div className="min-h-[30dvh]">
+      <div className="mt-5 min-h-[30dvh]">
         {loading ? (
           <p className="py-16 text-center text-[14px]" style={{ color: "var(--color-ink-mute)" }}>
             Carregando a estante…
@@ -164,8 +165,13 @@ export function IndicacoesTab({
         ) : filteredBooks.length === 0 ? (
           <EmptyState
             message={emptyMessage}
-            showAction={books.length === 0}
-            onAdd={openAdd}
+            hint={
+              books.length === 0
+                ? "Seja a primeira a indicar uma leitura!"
+                : "Tente outra busca ou outro filtro."
+            }
+            actionLabel={books.length === 0 ? "Indicar livro" : undefined}
+            onAction={openAdd}
           />
         ) : (
           <BookList books={filteredBooks} onOpen={(id) => setDetailId(id)} />

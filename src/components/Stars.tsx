@@ -1,27 +1,26 @@
 import { useState } from "react";
 import { StarIcon } from "./icons";
 
+const ON = "var(--color-accent-light)";
+const OFF = "var(--color-line-strong)";
+
 /** Estrelas somente-leitura (na lista e no detalhe). */
 export function StarsDisplay({
   rating,
-  size = 13,
+  size = 15,
 }: {
   rating: number;
   size?: number;
 }) {
   return (
-    <span
-      className="inline-flex items-center gap-0.5"
-      style={{ color: "var(--color-ink)" }}
-      aria-label={`${rating} de 5`}
-    >
+    <span className="inline-flex items-center gap-0.5" aria-label={`${rating} de 5`}>
       {[1, 2, 3, 4, 5].map((i) => (
         <StarIcon
           key={i}
           filled={i <= rating}
           width={size}
           height={size}
-          style={{ color: i <= rating ? "var(--color-ink)" : "var(--color-line-strong)" }}
+          style={{ color: i <= rating ? ON : OFF }}
         />
       ))}
     </span>
@@ -32,7 +31,7 @@ export function StarsDisplay({
 export function StarsInput({
   value,
   onChange,
-  size = 22,
+  size = 24,
 }: {
   value: number;
   onChange: (v: number) => void;
@@ -56,8 +55,8 @@ export function StarsInput({
             type="button"
             aria-label={`${i} estrela${i > 1 ? "s" : ""}`}
             aria-pressed={i <= value}
-            className="p-0.5 leading-none transition-colors"
-            style={{ color: active ? "var(--color-ink)" : "var(--color-line-strong)" }}
+            className="p-0.5 leading-none transition-transform"
+            style={{ color: active ? ON : OFF, transform: active && hover === i ? "scale(1.12)" : "none" }}
             onMouseEnter={() => setHover(i)}
             onFocus={() => setHover(i)}
             onBlur={() => setHover(0)}

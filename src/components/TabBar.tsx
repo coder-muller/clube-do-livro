@@ -22,7 +22,7 @@ export function TabBar({
   return (
     <nav
       aria-label="Seções do clube"
-      className="mt-5 flex items-center gap-1 p-1.5"
+      className="mt-5 flex items-center gap-0.5 p-1.5"
       style={{
         background: "var(--color-surface)",
         borderRadius: "var(--radius-pill)",
@@ -37,7 +37,7 @@ export function TabBar({
             type="button"
             onClick={() => onChange(key)}
             aria-current={isActive ? "page" : undefined}
-            className="relative flex flex-1 items-center justify-center gap-2 px-2 py-3 text-[13px] font-medium transition-colors sm:text-[14px]"
+            className="relative flex flex-auto items-center justify-center gap-1.5 px-1.5 py-3 text-[12px] font-medium transition-colors sm:gap-2 sm:px-2 sm:text-[13.5px]"
             style={{
               borderRadius: "var(--radius-pill)",
               color: isActive ? "#fff" : "var(--color-accent)",
@@ -56,7 +56,7 @@ export function TabBar({
                 transition={{ type: "spring", stiffness: 380, damping: 32 }}
               />
             )}
-            <Icon width={16} height={16} className="relative shrink-0" />
+            <Icon width={15} height={15} className="relative shrink-0" />
             <span className="relative whitespace-nowrap">{label}</span>
           </button>
         );

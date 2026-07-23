@@ -1,28 +1,45 @@
+import type { ComponentType, SVGProps } from "react";
+import { OpenBookIcon, PlusIcon } from "./icons";
+
+/*
+  Estado vazio: cartão de borda tracejada com ícone, recado e, quando faz
+  sentido, o convite para a primeira ação.
+*/
 export function EmptyState({
   message,
-  showAction,
-  onAdd,
+  hint,
+  actionLabel,
+  onAction,
+  icon: Icon = OpenBookIcon,
 }: {
   message: string;
-  showAction: boolean;
-  onAdd: () => void;
+  hint?: string;
+  actionLabel?: string;
+  onAction?: () => void;
+  icon?: ComponentType<SVGProps<SVGSVGElement>>;
 }) {
   return (
-    <div className="py-20 text-center">
-      <p
-        className="text-[18px]"
-        style={{ fontFamily: "var(--font-display)", color: "var(--color-ink-soft)" }}
-      >
+    <div
+      className="flex flex-col items-center px-6 py-12 text-center"
+      style={{
+        border: "1.5px dashed var(--color-line-strong)",
+        borderRadius: "var(--radius-lg)",
+        background: "oklch(1 0 0 / 0.5)",
+      }}
+    >
+      <Icon width={36} height={36} style={{ color: "var(--color-accent-light)" }} />
+      <p className="mt-4 text-[16px] font-semibold" style={{ color: "var(--color-accent)" }}>
         {message}
       </p>
-      {showAction && (
-        <button
-          type="button"
-          onClick={onAdd}
-          className="mt-4 text-[14px] font-medium underline underline-offset-4 transition-colors"
-          style={{ color: "var(--color-accent)" }}
-        >
-          Adicionar o primeiro livro
+      {hint && (
+        <p className="mt-1.5 text-[13.5px]" style={{ color: "var(--color-ink-mute)" }}>
+          {hint}
+        </p>
+      )}
+      {actionLabel && onAction && (
+        <button type="button" onClick={onAction} className="btn-brand mt-6">
+          <PlusIcon width={18} height={18} />
+          {actionLabel}
         </button>
       )}
     </div>
